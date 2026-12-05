@@ -5,7 +5,6 @@ import type {
     AdapterTsProjectService,
     TsPluginQingkuaiConfig
 } from "qingkuai-language-service"
-import type { CompileIntermediateResult } from "qingkuai/compiler"
 
 import {
     Handlers,
@@ -19,6 +18,7 @@ import {
     loadQingkuaiCompiler,
     localQingkuaiCompiler,
     loadPrettierAndPlugins,
+    qingkuaiLanguageService,
     qingkuaiLanguageServiceAdapter
 } from "../util/loadpkg"
 import {
@@ -230,13 +230,12 @@ export async function loadTypescriptAndQingkuaiCompiler(
                 cr.code,
                 cr.scriptDescriptor.isTS,
                 version + 1,
-                filePathToComponentName(fileName),
-                adapter.getNormalizedPath(fileName),
-                cr.getTypeDelayInterIndexes,
-                getIdentifierDescriptionsMap(cr),
-                tsWithSys,
                 cr.indexMap.itos,
                 cr.indexMap.stoi,
+                adapter.getNormalizedPath(fileName),
+                cr.getTypeDelayInterIndexes,
+                qingkuaiLanguageService.util.getIdentifierDescriptionsMap(cr),
+                tsWithSys,
                 cr.positions,
                 () => sourceFile
             )
@@ -322,22 +321,4 @@ async function fetchQingkuaiDtsFiles(version: string) {
         ret.push({ fileName: path, content: await (await fetch(url)).text() })
     }
     return ret
-}
-
-// 与 language-service 内部逻辑保持一致：由文件路径推导组件名
-function filePathToComponentName(fileName: string) {
-    const ext = PATH_IMPLEMENTATION.ext(fileName)
-    const base = PATH_IMPLEMENTATION.base(fileName)
-        .slice(0, -ext.length)
-        .replace(/[^a-zA-Z\d]/g, "")
-    return base ? localQingkuaiCompiler.util.kebab2Camel(base, true) : "Anonymous"
-}
-
-// 顶层标识符名称到其描述文本的映射（language-service 旧版本未导出同名工具，此处内联等价实现）
-function getIdentifierDescriptionsMap(cr: CompileIntermediateResult) {
-    const idDescriptions: Record<string, string> = {}
-    for (const key in cr.identifierStatusInfo) {
-        idDescriptions[key] = cr.identifierStatusInfo[key].description
-    }
-    return idDescriptions
 }

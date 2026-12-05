@@ -205,7 +205,6 @@ async function _doHover(model: Model, offset: number) {
     const languageServiceRet = await doHover(
         cr,
         offset,
-        false,
         () => {
             return {
                 references: true,
@@ -217,8 +216,7 @@ async function _doHover(model: Model, offset: number) {
                 pos,
                 fileName
             })
-        },
-        _getComponentInfos
+        }
     )
     return languageServiceRet
 }
@@ -254,10 +252,14 @@ async function _doComplete(
         cr,
         offset,
         triggerCharacter,
-        false,
         projectKind,
         _insertSnippet,
-        _getComponentInfos,
+        (fileName) => {
+            return adapter.service.getComponentTagCompletions(fileName)
+        },
+        (fileName, pos) => {
+            return adapter.service.getAttributeCompletions({ fileName, pos })
+        },
         (fileName, pos) => {
             return adapter.service.getCompletionInfo({
                 pos,
@@ -399,10 +401,6 @@ function _insertSnippet(param: string | InsertSnippetParams) {
         text: paramIsString ? param : param.text,
         command: paramIsString ? undefined : param.command
     })
-}
-
-function _getComponentInfos(fileName: string) {
-    return adapter.service.getComponentInfos(fileName)
 }
 
 function _showMessage(type: MessageBoxProps["type"], value: string) {
