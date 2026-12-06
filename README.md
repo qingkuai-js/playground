@@ -13,4 +13,4 @@ pnpm run dev
 
 ## Links
 
-[Documentation](https://qingkuai.dev) | [Playground](https://play.qingkuai.dev) | [VSCode Extension](https://marketplace.visualstudio.com/items?itemName=qingkuai-tools.qingkuai-language-features)
+[Documentation](https://qingkuai.dev) | [Playground](https://try.qingkuai.dev) | [VSCode Extension](https://marketplace.visualstudio.com/items?itemName=qingkuai-tools.qingkuai-language-features)
